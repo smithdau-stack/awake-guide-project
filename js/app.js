@@ -46,7 +46,7 @@ const showTh=()=>$('#thv').textContent=$('#th').value+'%';showTh();
 $('#th').oninput=()=>{showTh();save('th',+$('#th').value)};
 $('#auto').onchange=()=>save('auto',$('#auto').checked);
 
-const norm=s=>s.toLowerCase().replace(/[\u0E47-\u0E4E]/g,'').replace(/[^a-z0-9\u0E00-\u0E46]/g,'');
+const norm=s=>s.toLowerCase().replace(/[\u0E50-\u0E59]/g,d=>d.charCodeAt(0)-0x0E50).replace(/[\u0E47-\u0E4E]/g,'').replace(/[^a-z0-9\u0E00-\u0E46]/g,'');
 function grams(s){const m=new Map();for(let i=0;i<s.length-1;i++){const g=s.substr(i,2);m.set(g,(m.get(g)||0)+1)}return m}
 function similar(a,b){
  a=norm(a);b=norm(b);
@@ -59,10 +59,34 @@ function similar(a,b){
  // รูปที่แคปได้ไม่ครบ: ถ้ายาวใกล้กันพอ ดูว่าอันสั้นอยู่ในอันยาวแค่ไหน
  return lo/hi>=0.7?Math.max(dice,n/(lo-1)*0.95):dice;
 }
+// เทียบทีละตัว คืนรายการ [ชนิด, ตัวอักษร] : 0 = เหมือนกัน, 1 = มีเฉพาะ a, 2 = มีเฉพาะ b
+function diff(a,b){
+ const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=a[i]===b[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ const out=[];let i=0,j=0;
+ while(i<n||j<m){
+  if(i<n&&j<m&&a[i]===b[j]){out.push([0,a[i]]);i++;j++}
+  else if(j>=m||(i<n&&T[i+1][j]>=T[i][j+1]))out.push([1,a[i++]]);
+  else out.push([2,b[j++]]);
+ }
+ return out;
+}
+// OCR มักเพี้ยนทีละตัว ถ้าต่างกันติดกันตั้งแต่ 2 ตัว หรือตัวเลขไม่ตรง ถือว่าอาจเป็นคนละข้อความ
+function differs(a,b){
+ let x=0,y=0,same=2;
+ for(const[t,ch]of diff(a,b)){
+  if(!t){if(++same>1)x=y=0;continue}
+  same=0;t===1?x++:y++;
+  if(x>1||y>1||/[0-9]/.test(ch))return true;
+ }
+ return false;
+}
 $('#common').value=load('common','เริ่มทำบททดสอบได้\nคำพยากรณ์ของเจ้าคือ\nต้องการที่อ่านมันหรือไม่');
-$('#common').oninput=()=>save('common',$('#common').value);
+$('#common').oninput=()=>{coreCache.clear();save('common',$('#common').value)};
 // ตัดประโยคประจำออก โดยเผื่อ OCR อ่านเพี้ยนเล็กน้อย
-function core(s){
+const coreCache=new Map();
+function core(s){if(!coreCache.has(s))coreCache.set(s,cutCommon(s));return coreCache.get(s)}
+function cutCommon(s){
  let t=norm(s);
  for(const p of $('#common').value.split('\n').map(norm).filter(p=>p.length>=4)){
   let best=0.7,at=-1,len=0;
@@ -81,6 +105,7 @@ function paint(sel){
 }
 function setImage(file){
  if(!file||!file.type.startsWith('image/'))return;
+ document.activeElement?.blur(); // ให้ Enter ถัดไปเป็นการอ่านรูป
  const i=new Image();
  i.onload=()=>{URL.revokeObjectURL(i.src);img=i;cv.width=i.width;cv.height=i.height;cv.style.display='block';paint();
   pending=true;$('#verdict').style.display='none';$('#status').textContent='ได้รูปแล้ว กด Enter เพื่ออ่าน';
@@ -93,7 +118,14 @@ document.addEventListener('paste',e=>{
  const it=[...e.clipboardData.items].find(x=>x.type.startsWith('image/'));
  if(it){e.preventDefault();setImage(it.getAsFile())}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&onOcr()){e.preventDefault();if(pending)run()}});
+// ปุ่มที่คลิกด้วยเมาส์ไม่ต้องค้างโฟกัส ไม่งั้น Enter จะไปกดปุ่มเดิมซ้ำ
+document.addEventListener('click',e=>{if(e.detail)e.target.closest('button,summary')?.blur()});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!onOcr())return;
+ if(e.target===$('#drop')){e.preventDefault();$('#file').click();return}
+ if(e.target.closest('textarea,button,a,summary'))return; // ให้ Enter ทำงานตามปกติของช่องนั้น
+ e.preventDefault();if(pending)run();
+});
 $('#drop').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{setImage(e.target.files[0]);e.target.value=''};
 ['dragover','dragleave','drop'].forEach(t=>$('#drop').addEventListener(t,e=>{
@@ -121,28 +153,51 @@ function prep(){
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.putImageData(d,20,20);
  return c;
 }
+// โหลดตัวอ่านเมื่อใช้ครั้งแรกเท่านั้น หน้าอื่นจะได้ไม่ต้องรอ
+let ocrLib=null;
+function loadOcr(){
+ return ocrLib??=new Promise((ok,fail)=>{
+  const s=el('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  s.onload=ok;s.onerror=()=>{ocrLib=null;s.remove();fail(new Error('โหลดตัวอ่านไม่ได้ เช็กอินเทอร์เน็ตแล้วกด Enter ลองใหม่'))};
+  document.head.append(s);
+ });
+}
+const LABEL={read:'อ่าน',maybe:'ไม่แน่ใจ',skip:'ข้าม'},PIC={read:'yes',maybe:'owl',skip:'no'};
+const kindOf=e=>e.kind||(e.skip?'skip':'read'); // รายการเก่ายังไม่มี kind
+const letters=s=>s.match(/[^][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g)||[];
+function marked(title,ops,side){
+ const d=el('div','got');d.append(el('b',null,title));
+ for(const[t,ch]of ops)if(!t)d.append(ch);else if(t===side)d.append(el('mark',null,ch));
+ return d;
+}
 async function run(){
  if(!img||busy)return;
  busy=true;pending=false;$('#go').disabled=true;$('#verdict').style.display='none';
  const current=img;
  try{
   $('#status').textContent=worker?'กำลังอ่าน…':'กำลังโหลดตัวอ่านภาษาไทย (ครั้งแรกอาจนานหน่อย)…';
-  if(typeof Tesseract==='undefined')throw new Error('โหลดตัวอ่านไม่ได้ เช็กอินเทอร์เน็ตแล้วรีเฟรชหน้า');
+  await loadOcr();
   if(!worker)worker=await Tesseract.createWorker(['tha','eng']);
   $('#status').textContent='กำลังอ่าน…';
   const {data}=await worker.recognize(prep());
   const text=tidy(data.text);
   if(core(text).length<6){$('#status').textContent='อ่านข้อความไม่ได้ ลองลากกรอบครอบเฉพาะข้อความ แล้วกด Enter อีกครั้ง';pending=true;return}
-  let best=0,no=0;
-  entries.forEach((e,i)=>{const s=similar(core(text),core(e.text));if(s>best){best=s;no=i+1}});
-  const skip=best*100>=+$('#th').value;
-  entries.push({text,skip,match:skip?no:0,score:Math.round(best*100)});save('entries',entries);
-  const v=$('#verdict');v.style.display='block';v.className=skip?'skip':'read';
+  const mine=core(text),min=+$('#th').value/100;
+  let best=0,no=0,kind='read';
+  entries.forEach((e,i)=>{
+   const c=core(e.text),s=similar(mine,c),k=s<min?'read':differs(mine,c)?'maybe':'skip';
+   // เจออันที่ซ้ำแน่ให้ใช้อันนั้นก่อน แล้วค่อยดูคะแนน
+   if(k==='skip'&&kind!=='skip'||(k==='skip')===(kind==='skip')&&s>best){best=s;no=i+1;kind=k}
+  });
+  const old=no?entries[no-1].text:'',pct=Math.round(best*100);
+  entries.push({text,kind,match:kind==='read'?0:no,score:pct});save('entries',entries);
+  const v=$('#verdict');v.style.display='block';v.className=kind;
   v.textContent='';
-  const pic=el('img');pic.alt='';pic.src=skip?'assets/img/no.webp':'assets/img/yes.webp';
-  const head=el('div','head');head.append(pic,el('span',null,skip?'ข้าม':'อ่าน'));v.append(head);
-  v.append(el('small',null,skip?`คล้ายรอบที่ ${no} อยู่ ${Math.round(best*100)}%`:no?`ยังไม่ซ้ำ (ใกล้สุด ${Math.round(best*100)}%)`:'อันแรกของ Session'));
-  v.append(el('div','got',text));
+  const pic=el('img');pic.alt='';pic.src='assets/img/'+PIC[kind]+'.webp';
+  const head=el('div','head');head.append(pic,el('span',null,LABEL[kind]));v.append(head);
+  v.append(el('small',null,kind==='skip'?`คล้ายรอบที่ ${no} อยู่ ${pct}%`:kind==='maybe'?`คล้ายรอบที่ ${no} อยู่ ${pct}% แต่มีจุดที่ต่างกัน เทียบตรงที่ไฮไลต์ก่อนกด`:no?`ยังไม่ซ้ำ (ใกล้สุด ${pct}%)`:'อันแรกของ Session'));
+  if(kind==='maybe'){const ops=diff(letters(text),letters(old));v.append(marked('รูปนี้',ops,1),marked('รอบที่ '+no,ops,2))}
+  else v.append(el('div','got',text));
   $('#status').textContent='วางรูปถัดไปได้เลย';
   renderList();
  }catch(err){$('#status').textContent=/Worker/.test(err.message||err)?'หน้านี้ไม่ยอมให้ตัวอ่านทำงาน ให้ดาวน์โหลดไฟล์ แล้วเปิดจากเครื่องด้วย Chrome':'ผิดพลาด: '+(err.message||err);pending=true}
@@ -156,7 +211,7 @@ function renderList(){
  for(let i=entries.length-1;i>=0;i--){
   const e=entries[i],d=el('div','entry'),x=el('button',null,'ลบ');
   x.onclick=()=>{entries.splice(i,1);save('entries',entries);renderList()};
-  d.append(x,el('span','badge '+(e.skip?'skip':'read'),(e.skip?'ข้าม':'อ่าน')),' รอบที่ '+(i+1)+'\n'+e.text);
+  d.append(x,el('span','badge '+kindOf(e),LABEL[kindOf(e)]),' รอบที่ '+(i+1)+'\n'+e.text);
   L.append(d);
  }
 }
@@ -183,7 +238,8 @@ function detail(o){
    const pic=el('img','mini');pic.alt='minimap '+map;pic.referrerPolicy='no-referrer';
    pic.onerror=()=>{link.className='mu';link.textContent='โหลดรูปไม่ได้ กดเพื่อดูแผนที่ ↗'};
    pic.src='https://file5s.ratemyserver.net/maps_xl/'+map+'.gif';
-   link.append(pic);r.append(link);
+   const by=el('div','mu','Credit: '),src=el('a',null,'RateMyServer.net');src.href=link.href;src.target='_blank';src.rel='noopener';by.append(src);
+   link.append(pic);r.append(link,by);
   }
   m.append(r)});
  if(!o.maps.length)m.append(el('div',null,['Entweihen Crothen','Naght Sieger'].includes(o.name)?'พบใน Endless Tower เท่านั้น':'ไม่มีแมพประจำในฐานข้อมูล'));
