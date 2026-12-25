@@ -79,7 +79,7 @@ footer img{width:96px}
 @media(min-width:900px){
  nav button{font-size:17px}
  #rune.on{display:grid;grid-template-columns:300px 1fr;gap:12px}
- #rune .card{margin:0}
+ #rune .card,#rune .note{margin:0}
  #rune .intro{flex-direction:column;justify-content:center;text-align:center;gap:18px}
  #rune .intro img{width:190px}
  #rune .row{flex-direction:column}
@@ -87,7 +87,7 @@ footer img{width:96px}
  #rune .empty{display:grid;place-content:center;justify-items:center;min-height:380px}
  #rune .empty img{width:200px;max-width:none}
  #ocr.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:12px}
- #ocr .note{grid-column:1/-1}
+ section .note{grid-column:1/-1}
  #input{grid-column:1;grid-row:2/4;margin:0;align-self:start}
  #verdict{grid-column:2;grid-row:2}
  #saved{grid-column:2;grid-row:3;align-self:start}
