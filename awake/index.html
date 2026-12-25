@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="awake.css">
 </head>
 <body data-tab="rune">
+<header class="hero"><h1>ตัวช่วยทำ Awake</h1><p>Server Baphomet ROC</p></header>
 <div class="wrap">
-<header class="hero"><h1>Awake</h1><p>ตัวช่วยทำเควสและข้อมูลบอส</p></header>
 <nav><button data-t="rune" class="on">ตามหารูน</button><button data-t="ocr">จำ Text</button><button data-t="boss">สมุดบอส</button></nav>
 <main class="page">
 
@@ -25,7 +25,7 @@
 <section id="ocr">
  <div class="note" role="note"><b>หมายเหตุ</b> ระบบ Detect อาจไม่ได้แม่นยำ 100% ลองตรวจสอบด้วยตาจาก Text ที่เซฟจากรูปออกมาก่อนกด เพื่อกันเสียตังค์เด้อ</div>
  <div id="verdict"></div>
- <div class="card">
+ <div class="card" id="input">
   <div id="drop" tabindex="0"><img src="../assets/img/scholar.webp" alt="">แคปรูป → กด <b>Ctrl+V</b> → กด <b>Enter</b> เพื่ออ่าน<div class="mu">หรือคลิกเลือกไฟล์ / ลากรูปมาวาง</div></div>
   <input type="file" id="file" accept="image/*" hidden>
   <canvas id="cv"></canvas>
@@ -43,7 +43,7 @@
    <div class="mu">บรรทัดละ 1 ประโยค ระบบจะตัดออกก่อนเทียบ ไม่งั้นทุกรูปจะดูคล้ายกันหมด</div></details>
   <div id="status" class="mu"></div>
  </div>
- <div class="card">
+ <div class="card" id="saved">
   <div class="row" style="justify-content:space-between"><b>Text ใน Session นี้ (<span id="cnt">0</span>)</b><button id="clear">🗑️ ล้าง Session</button></div>
   <div id="list"></div>
  </div>
@@ -54,7 +54,7 @@
   <div class="intro"><img src="../assets/img/knight.webp" alt=""><div><b>สมุดบอส</b><div class="mu">กดชื่อบอสเพื่อดูชั้นและแมพ</div></div></div>
   <input type="search" id="q" placeholder="ค้นหาชื่อบอส / ชั้น / แผนที่">
   <div class="mu" style="margin:6px 0">เรียง A–Z · ตัวเลขคือชั้นใน Endless Tower · กดชื่อเพื่อดูรายละเอียด</div>
-  <div id="bosses"></div>
+  <div class="split"><div id="bosses"></div><div id="bossview"></div></div>
  </div>
  <p class="mu">ชั้นอ้างอิงตามประกาศ Ragnarok Classic ค่าสถานะและแมพส่วนใหญ่เป็นข้อมูล Pre-Renewal อาจไม่ตรงกับเซิร์ฟ Classic<br><b>Credit:</b> รูปบอส รูป minimap และข้อมูลบอสจาก <a href="https://ratemyserver.net/" target="_blank" rel="noopener">RateMyServer.net</a> ขอบคุณครับ</p>
 </section>

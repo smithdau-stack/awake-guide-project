@@ -252,6 +252,8 @@ function detail(o){
  n.oninput=()=>{notes[o.name]=n.value;save('notes',notes)};
  d.append(lanes,a,n);return d;
 }
+// จอกว้างโชว์รายละเอียดในช่องขวา จอแคบแทรกใต้ชื่อบอส
+const wide=matchMedia('(min-width:900px)');
 function renderBoss(){
  const q=$('#q').value.trim().toLowerCase(),box=$('#bosses');box.textContent='';
  const list=B.filter(o=>!q||[o.name,o.alias,o.floor?'ชั้น '+o.floor:'',o.maps.map(x=>x[0]).join(' '),notes[o.name]||''].join(' ').toLowerCase().includes(q));
@@ -262,11 +264,13 @@ function renderBoss(){
   btn.onclick=()=>{openBoss=openBoss===o.name?null:o.name;renderBoss()};
   box.append(btn);
   if(openBoss===o.name)shown=o;
-  if(shown&&(i%2===1||i===list.length-1)){box.append(detail(shown));shown=null}
+  if(!wide.matches&&shown&&(i%2===1||i===list.length-1)){box.append(detail(shown));shown=null}
  });
+ const view=$('#bossview');view.textContent='';
+ if(wide.matches)view.append(shown?detail(shown):empty('กดชื่อบอสทางซ้าย เพื่อดูชั้นและแมพ'));
  if(!list.length)box.append(empty('ไม่เจอบอสที่ค้นหา ลองพิมพ์ชื่อสั้นลง'));
 }
-$('#q').oninput=renderBoss;renderBoss();
+$('#q').oninput=renderBoss;wide.onchange=renderBoss;renderBoss();
 // ลิงก์ตรงไปบอส เช่น awake/#/boss/1389 (เลข MobID)
 function bossFromLink(){
  const id=location.hash.split('/')[2],o=B.find(x=>x.id===id);if(!o)return;

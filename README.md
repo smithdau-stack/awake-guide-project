@@ -16,7 +16,7 @@
 
 ## เพิ่มหัวข้อใหม่
 1. สร้างโฟลเดอร์ เช่น `myguide/index.html` ใส่ `<html lang="th" data-root="../" data-page="ชื่อหัวข้อ">` แล้วเรียก `../css/site.css` กับ `../js/site.js` (วาง script ไว้ท้าย body)
-2. เพิ่มหัวข้อ (`name`, `desc`, `url`, `tools`) ใน `topics` ที่ `js/site.js` หน้าแรกกับช่องค้นหาจะอัปเดตเอง
+2. เพิ่มหัวข้อ (`name`, `title`, `server`, `img`, `desc`, `url`, `tools`) ใน `topics` ที่ `js/site.js` หน้าแรกกับช่องค้นหาจะอัปเดตเอง
 
 ## ขึ้นเว็บ
 1. สร้าง repo บน GitHub แล้ว push โฟลเดอร์นี้

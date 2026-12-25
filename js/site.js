@@ -1,11 +1,12 @@
 /* ข้อมูลกลางของทั้งเว็บ: เพิ่มหัวข้อหรือเครื่องมือใหม่ที่ไฟล์นี้ไฟล์เดียว
+   title, server, img ของหัวข้อ ใช้กับปุ่มเลือกระบบบนหน้าแรก
    color เลือกได้: mint, lav, pink, butter, sky
    bust:true ใช้กับรูปครึ่งตัว ให้รูปชิดขอบล่างของวงกลม */
 const SITE={
  youtube:'https://www.youtube.com/@LazyOnionn',
  discordId:'', // Discord User ID (ตัวเลขล้วน) ใส่แล้วโลโก้ Discord จะขึ้นเอง
  topics:[
-  {name:'Awake',desc:'ตัวช่วยทำเควสและข้อมูลบอส',url:'awake/index.html',tools:[
+  {name:'Awake',title:'ตัวช่วยทำ Awake',server:'Server Baphomet ROC',img:'wave.webp',desc:'ตัวช่วยทำเควสและข้อมูลบอส',url:'awake/index.html',tools:[
    {name:'ตามหารูน',desc:'กางแผนที่ แล้วไล่เก็บทีละจุดตามเส้นแดงหรือน้ำเงิน',url:'awake/index.html#/rune',img:'rune.webp',bust:true,color:'mint',keys:'rune map แผนที่ เควส'},
    {name:'จำ Text',desc:'วางรูปแคป แล้วเช็กว่าข้อความนี้เคยเจอหรือยัง',url:'awake/index.html#/ocr',img:'scholar.webp',bust:true,color:'lav',keys:'ocr อ่านรูป ข้อความ ซ้ำ เควส คำพยากรณ์'},
    {name:'สมุดบอส',desc:'ดูชั้น แมพ และเวลาเกิดของบอสแต่ละตัว',url:'awake/index.html#/boss',img:'knight.webp',color:'pink',keys:'boss mvp endless tower ร้อยชั้น minimap'},

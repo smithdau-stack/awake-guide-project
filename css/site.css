@@ -28,3 +28,9 @@ a{color:var(--deep)}
 .contact a{display:flex;padding:8px}
 .contact svg{width:24px;height:24px;fill:currentColor}
 .contact .yt{color:#f00}.contact .dc{color:#5865f2}
+/* ภาพอยู่ชิดล่าง ตัวละครอยู่สองข้าง กลางเว้นไว้ให้ข้อความ จอเล็กข้อความจะอยู่เหนือภาพ */
+.hero{--art:max(190px,25.72vw);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(34px,5vw,84px) 20px calc(var(--art)*.8);
+ background:linear-gradient(#a9daf8 calc(100% - var(--art)*.35),#a9daf800) 0 0/100% calc(100% - var(--art)*.65) no-repeat,url(../assets/img/banner.webp) right bottom -1px/auto var(--art) no-repeat #a9daf8}
+@media(min-width:1100px){.hero{min-height:calc(var(--art) + 13vw);padding-bottom:40px}}
+.hero h1{margin:0;font-size:clamp(38px,6.4vw,76px);font-weight:700;line-height:1.25}
+.hero p{font-size:clamp(17px,2vw,23px);margin:0 0 20px}

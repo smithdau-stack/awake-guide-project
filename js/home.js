@@ -10,6 +10,12 @@ $('#ask').href=SITE.youtube;
  const i=sprite(o,'');i.loading='eager';a.append(i);$('.walk').append(a);
 }));
 
+/* ปุ่มเลือกระบบ */
+SITE.topics.forEach(t=>{
+ const a=el('a'),pic=el('img'),words=el('span');a.href=t.url;pic.src='assets/img/'+t.img;pic.alt='';
+ words.append(el('strong',null,t.title),t.server||'');a.append(pic,words);$('#systems').append(a);
+});
+
 /* หัวข้อและเครื่องมือ มาจาก js/site.js */
 const topics=SITE.topics.map(t=>{
  const box=el('section','topic in'),head=el('div','top'),side=el('div','side'),all=el('a',null,'เปิดหน้า '+t.name),row=el('div','tools');
@@ -18,7 +24,7 @@ const topics=SITE.topics.map(t=>{
   const a=el('a','tool'),disc=el('span','disc '+x.color+(x.bust?' bust':'')),pic=el('img');
   a.href=x.url;pic.src='assets/img/'+x.img;pic.alt='';disc.append(pic);
   a.append(disc,el('strong',null,x.name),el('span','mu',x.desc));row.append(a);
-  return{a,text:[t.name,x.name,x.desc,x.keys||''].join(' ').toLowerCase()};
+  return{a,text:[t.name,t.server||'',x.name,x.desc,x.keys||''].join(' ').toLowerCase()};
  });
  box.append(head,row);$('#topics').append(box);
  return{box,items};
