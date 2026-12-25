@@ -3,66 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>สารบัญ Awake</title>
-<link rel="stylesheet" href="css/style.css">
+<title>LazyOnion | รวมข้อมูลและเครื่องมือ</title>
+<meta name="description" content="รวมข้อมูลและเครื่องมือของ LazyOnion ไว้ที่เดียว">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body data-tab="rune">
-<div class="wrap">
-<header class="hero"><img src="assets/img/banner.webp" alt=""><div class="title"><h1>สารบัญ Awake</h1><div class="by">by LazyOnion<div class="social">พบบัคติดต่อ
- <a class="yt" href="https://www.youtube.com/@LazyOnionn" target="_blank" rel="noopener" aria-label="YouTube LazyOnion" title="YouTube LazyOnion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
- <a class="dc" id="discord" target="_blank" rel="noopener" aria-label="Discord LazyOnion" title="Discord LazyOnion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></div></div></div></header>
-<nav><button data-t="rune" class="on">1. เควสตามหารูน</button><button data-t="ocr">2. เควสจำ Text</button><button data-t="boss">3. บอส</button></nav>
-<main class="page">
-
-<section id="rune" class="on">
- <div class="card intro"><img src="assets/img/rune.webp" alt=""><div class="row"><button id="open">🗺️ กางแผนที่</button><span id="hint" class="mu">กดเพื่อกางแผนที่</span></div></div>
- <div class="card empty" id="mapempty"><img src="assets/img/map.webp" alt=""><div class="mu">แผนที่ยังพับอยู่ กด “กางแผนที่” ได้เลย</div></div>
- <div class="card" id="mapcard" hidden>
-  <div id="mapbox"><img src="assets/img/rune-map.png" alt="แผนที่เควสรูน"></div>
- </div>
+<body>
+<main>
+<div class="hero">
+ <h1>วันนี้หาอะไรอยู่</h1>
+ <p>รวมข้อมูลและเครื่องมือไว้ที่เดียว</p>
+ <input type="search" id="find" placeholder="ค้นหาเครื่องมือหรือชื่อบอส" aria-label="ค้นหาเครื่องมือหรือชื่อบอส">
+</div>
+<div id="parade" aria-label="บอสทั้งหมด" role="group"><div class="walk"></div></div>
+<div id="topics"></div>
+<section id="bosses">
+ <div class="in line"><h2>บอสทั้งหมด <span>ไล่ตามชั้นในหอคอย</span></h2>
+  <div class="arrows"><button id="prev" aria-label="เลื่อนกลับ">‹</button><button id="next" aria-label="เลื่อนต่อ">›</button></div></div>
+ <div id="rail" tabindex="0" role="group" aria-label="รายชื่อบอส"></div>
 </section>
-
-<section id="ocr">
- <div class="note" role="note"><b>หมายเหตุ</b> ระบบ Detect อาจไม่ได้แม่นยำ 100% ลองตรวจสอบด้วยตาจาก Text ที่เซฟจากรูปออกมาก่อนกด เพื่อกันเสียตังค์เด้อ</div>
- <div id="verdict"></div>
- <div class="card">
-  <div id="drop" tabindex="0"><img src="assets/img/scholar.webp" alt="">แคปรูป → กด <b>Ctrl+V</b> → กด <b>Enter</b> เพื่ออ่าน<div class="mu">หรือคลิกเลือกไฟล์ / ลากรูปมาวาง</div></div>
-  <input type="file" id="file" accept="image/*" hidden>
-  <canvas id="cv"></canvas>
-  <div class="mu">ลากกรอบบนรูปครั้งเดียว เพื่อให้อ่านเฉพาะกล่องข้อความ (จำไว้ใช้กับรูปถัดไป) จะแม่นขึ้นมาก</div>
-  <div class="row" style="margin-top:8px">
-   <button id="go">อ่านรูป (Enter)</button>
-   <button id="nocrop">ยกเลิกกรอบ</button>
-   <label><input type="checkbox" id="auto"> อ่านทันทีเมื่อวาง</label>
-  </div>
-  <div class="row" style="margin-top:8px">
-   <label>เหมือนตั้งแต่ <b id="thv"></b> ถือว่าอาจซ้ำ <input type="range" id="th" min="50" max="95"></label>
-  </div>
-  <details style="margin-top:8px"><summary>ประโยคที่ขึ้นทุกครั้ง (ไม่เอามาเทียบ)</summary>
-   <textarea id="common" rows="4" style="width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px"></textarea>
-   <div class="mu">บรรทัดละ 1 ประโยค ระบบจะตัดออกก่อนเทียบ ไม่งั้นทุกรูปจะดูคล้ายกันหมด</div></details>
-  <div id="status" class="mu"></div>
- </div>
- <div class="card">
-  <div class="row" style="justify-content:space-between"><b>Text ใน Session นี้ (<span id="cnt">0</span>)</b><button id="clear">🗑️ ล้าง Session</button></div>
-  <div id="list"></div>
- </div>
-</section>
-
-<section id="boss">
- <div class="card">
-  <div class="intro"><img src="assets/img/knight.webp" alt=""><div><b>สมุดบอส</b><div class="mu">กดชื่อบอสเพื่อดูชั้นและแมพ</div></div></div>
-  <input type="search" id="q" placeholder="ค้นหาชื่อบอส / ชั้น / แผนที่">
-  <div class="mu" style="margin:6px 0">เรียง A–Z · ตัวเลขคือชั้นใน Endless Tower · กดชื่อเพื่อดูรายละเอียด</div>
-  <div id="bosses"></div>
- </div>
- <p class="mu">ชั้นอ้างอิงตามประกาศ Ragnarok Classic ค่าสถานะและแมพส่วนใหญ่เป็นข้อมูล Pre-Renewal อาจไม่ตรงกับเซิร์ฟ Classic<br><b>Credit:</b> รูป minimap และข้อมูลบอสจาก <a href="https://ratemyserver.net/" target="_blank" rel="noopener">RateMyServer.net</a> ขอบคุณครับ</p>
+<div id="none" hidden><img src="assets/img/owl.webp" alt=""><p>ไม่เจอสิ่งที่ค้นหา ลองใช้คำที่สั้นลง</p></div>
+<section id="good" class="in">
+ <div><img src="assets/img/door.webp" alt=""><h3>เปิดแล้วใช้ได้เลย</h3><p>ไม่ต้องสมัครสมาชิก ใช้ได้ทั้งคอมและมือถือ</p></div>
+ <div><img src="assets/img/notebook.webp" alt=""><h3>จดไว้แล้วกลับมาดูต่อได้</h3><p>โน้ตบอสและ Text เก็บอยู่ในเบราว์เซอร์ของคุณ ล้างข้อมูลเบราว์เซอร์เมื่อไหร่จะหายไปด้วย</p></div>
+ <div><img src="assets/img/wave.webp" alt=""><h3>อยากได้ข้อมูลเรื่องไหนเพิ่ม</h3><p><a id="ask" target="_blank" rel="noopener">บอกได้ที่ช่อง YouTube</a></p></div>
 </section>
 </main>
-<footer><img src="assets/img/crystal.webp" alt=""><img src="assets/img/spark.webp" alt=""></footer>
-</div>
-
-<script src="js/bosses.js"></script>
-<script src="js/app.js"></script>
+<footer>รูปและข้อมูลบอสจาก <a href="https://ratemyserver.net/" target="_blank" rel="noopener">RateMyServer.net</a></footer>
+<script src="js/site.js"></script>
+<script src="awake/bosses.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

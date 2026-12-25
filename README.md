@@ -1,4 +1,6 @@
-# สารบัญ Awake
+# LazyOnion
+
+เว็บรวมข้อมูลและเครื่องมือ โดย Awake เป็นหัวข้อหนึ่งในนั้น
 
 เว็บ static ไม่มี build ไม่มี server
 
@@ -6,11 +8,15 @@
 เปิดโฟลเดอร์ใน VS Code → ติดตั้ง extension **Live Server** → คลิกขวา `index.html` → Open with Live Server
 
 ## โครงสร้าง
-- `index.html` โครงหน้าเว็บ
-- `css/style.css` สีและหน้าตา
-- `js/app.js` การทำงาน 3 ฟีเจอร์ (จุดรูนอยู่ที่ `ROUTE`)
-- `js/bosses.js` ข้อมูลบอส (แก้ตรงนี้)
+- `index.html` + `css/home.css` + `js/home.js` หน้าแรก
+- `js/site.js` รายชื่อหัวข้อ เครื่องมือ และลิงก์ติดต่อ (แก้ตรงนี้)
+- `css/site.css` สี ฟอนต์ และแถบบนที่ใช้ร่วมกันทุกหน้า
+- `awake/` หัวข้อ Awake (หน้าแรกดึงรายชื่อบอสจาก `awake/bosses.js` ด้วย): `app.js` การทำงาน (จุดรูนอยู่ที่ `ROUTE`), `bosses.js` ข้อมูลบอส
 - `assets/` รูปและฟอนต์
+
+## เพิ่มหัวข้อใหม่
+1. สร้างโฟลเดอร์ เช่น `myguide/index.html` ใส่ `<html lang="th" data-root="../" data-page="ชื่อหัวข้อ">` แล้วเรียก `../css/site.css` กับ `../js/site.js` (วาง script ไว้ท้าย body)
+2. เพิ่มหัวข้อ (`name`, `desc`, `url`, `tools`) ใน `topics` ที่ `js/site.js` หน้าแรกกับช่องค้นหาจะอัปเดตเอง
 
 ## ขึ้นเว็บ
 1. สร้าง repo บน GitHub แล้ว push โฟลเดอร์นี้

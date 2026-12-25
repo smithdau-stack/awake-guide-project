@@ -22,3 +22,12 @@ Deviling||-|31|64500|Demon|Shadow 4|Medium|1582|pay_fild04:120-180;yuno_fild03:6
 Ghostring|Ghosting|-|18|73300|Demon|Ghost 4|Medium|1120|pay_fild04:60-90;prt_maze03:113-170;treasure02:33-53;gld_dun04:240-360
 Angeling||-|20|55000|Angel|Holy 4|Medium|1096|pay_fild04:60-90;xmas_dun01:60-90;yuno_fild03:60-90
 Arc Angeling|Archangeling|-|60|79523|Angel|Holy 3|Medium|1388|yuno_fild05:60-63`;
+
+const BOSSES=BOSS_DATA.split('\n').map(l=>{const[name,alias,floor,lv,hp,race,ele,size,id,maps]=l.split('|');
+ return{name,alias,floor:floor==='-'?null:+floor,lv,hp:+hp,race,ele,size,id,maps:maps?maps.split(';').map(m=>m.split(':')):[]}});
+// GIF บอสจาก RateMyServer ถ้าโหลดไม่ได้ให้ซ่อนรูป
+function sprite(o,cls){
+ const i=document.createElement('img');i.className=cls;i.alt='';i.loading='lazy';i.referrerPolicy='no-referrer';
+ i.onerror=()=>{i.style.visibility='hidden'};
+ i.src='https://file5s.ratemyserver.net/mobs/'+o.id+'.gif';return i;
+}

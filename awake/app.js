@@ -3,16 +3,18 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('awake_'+k))??d}ca
 const save=(k,v)=>{try{localStorage.setItem('awake_'+k,JSON.stringify(v))}catch(e){}};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
-// ใส่ Discord User ID (ตัวเลขล้วน) ตรงนี้ แล้วโลโก้ Discord จะขึ้นเอง
-const DISCORD_ID='';
-if(DISCORD_ID){$('#discord').href='https://discord.com/users/'+DISCORD_ID;$('#discord').hidden=false}
-
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ history.replaceState(null,'','#/'+b.dataset.t);showTab();
+});
+// เปิดแท็บตามลิงก์ เช่น awake/#/boss
+function showTab(){
+ const t=location.hash.split('/')[1],b=[...document.querySelectorAll('nav button')].find(x=>x.dataset.t===t)||$('nav button');
  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');$('#'+b.dataset.t).classList.add('on');document.body.dataset.tab=b.dataset.t;
-});
+}
+addEventListener('hashchange',showTab);showTab();
 
-function empty(msg){const d=el('div','empty'),i=el('img');i.alt='';i.src='assets/img/owl.webp';d.append(i,el('div','mu',msg));return d}
+function empty(msg){const d=el('div','empty'),i=el('img');i.alt='';i.src='../assets/img/owl.webp';d.append(i,el('div','mu',msg));return d}
 
 /* ---------- 1. Rune ---------- */
 const ROUTE={red:{name:'สีแดง',p:[[487,471],[52,93],[451,45],[52,29],[103,249]]},
@@ -162,7 +164,7 @@ function loadOcr(){
   document.head.append(s);
  });
 }
-const LABEL={read:'อ่าน',maybe:'ไม่แน่ใจ',skip:'ข้าม'},PIC={read:'yes',maybe:'owl',skip:'no'};
+const LABEL={read:'อ่าน',maybe:'ไม่แน่ใจ',skip:'ข้าม'},PIC={read:'yes',maybe:'maybe',skip:'no'};
 const kindOf=e=>e.kind||(e.skip?'skip':'read'); // รายการเก่ายังไม่มี kind
 const letters=s=>s.match(/[^][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g)||[];
 function marked(title,ops,side){
@@ -193,7 +195,7 @@ async function run(){
   entries.push({text,kind,match:kind==='read'?0:no,score:pct});save('entries',entries);
   const v=$('#verdict');v.style.display='block';v.className=kind;
   v.textContent='';
-  const pic=el('img');pic.alt='';pic.src='assets/img/'+PIC[kind]+'.webp';
+  const pic=el('img');pic.alt='';pic.src='../assets/img/'+PIC[kind]+'.webp';
   const head=el('div','head');head.append(pic,el('span',null,LABEL[kind]));v.append(head);
   v.append(el('small',null,kind==='skip'?`คล้ายรอบที่ ${no} อยู่ ${pct}%`:kind==='maybe'?`คล้ายรอบที่ ${no} อยู่ ${pct}% แต่มีจุดที่ต่างกัน เทียบตรงที่ไฮไลต์ก่อนกด`:no?`ยังไม่ซ้ำ (ใกล้สุด ${pct}%)`:'อันแรกของ Session'));
   if(kind==='maybe'){const ops=diff(letters(text),letters(old));v.append(marked('รูปนี้',ops,1),marked('รอบที่ '+no,ops,2))}
@@ -220,13 +222,14 @@ $('#clear').onclick=()=>{if(entries.length&&!confirm('ล้าง Text ทั�
 renderList();
 
 /* ---------- 3. Boss ---------- */
-const B=BOSS_DATA.split('\n').map(l=>{const[name,alias,floor,lv,hp,race,ele,size,id,maps]=l.split('|');
- return{name,alias,floor:floor==='-'?null:+floor,lv,hp:+hp,race,ele,size,id,maps:maps?maps.split(';').map(m=>m.split(':')):[]}}).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+const B=[...BOSSES].sort((a,b)=>a.name.localeCompare(b.name,'en'));
 let notes=load('notes',{}),openBoss=null;
 function detail(o){
  const d=el('div','info detail');
- d.append(el('b',null,o.name+(o.alias?' ('+o.alias+')':'')),
+ const who=el('div'),top=el('div','who');
+ who.append(el('b',null,o.name+(o.alias?' ('+o.alias+')':'')),
   el('div',null,`Lv ${o.lv} · HP ${o.hp.toLocaleString()} · ${o.race} · ${o.ele} · ${o.size}`));
+ top.append(sprite(o,'sprite'),who);d.append(top);
  const lanes=el('div','lanes'),f=el('div','lane'),m=el('div','lane');
  f.append(el('div','mu','🗼 บน 100 ชั้น'),el('div','big',o.floor?'ชั้น '+o.floor:'ไม่ปรากฏบนร้อยชั้น'));
  if(['Deviling','Ghostring','Angeling','Arc Angeling','Pharaoh','Phreeoni'].includes(o.name))
@@ -255,7 +258,7 @@ function renderBoss(){
  let shown=null;
  list.forEach((o,i)=>{
   const btn=el('button','bn'+(openBoss===o.name?' on':''));
-  btn.append(el('span',null,o.name),el('small',null,o.floor?o.floor+'F':''));
+  btn.append(sprite(o,'face'),el('span','nm',o.name),el('small',null,o.floor?o.floor+'F':''));
   btn.onclick=()=>{openBoss=openBoss===o.name?null:o.name;renderBoss()};
   box.append(btn);
   if(openBoss===o.name)shown=o;
@@ -264,3 +267,9 @@ function renderBoss(){
  if(!list.length)box.append(empty('ไม่เจอบอสที่ค้นหา ลองพิมพ์ชื่อสั้นลง'));
 }
 $('#q').oninput=renderBoss;renderBoss();
+// ลิงก์ตรงไปบอส เช่น awake/#/boss/1389 (เลข MobID)
+function bossFromLink(){
+ const id=location.hash.split('/')[2],o=B.find(x=>x.id===id);if(!o)return;
+ openBoss=o.name;$('#q').value='';renderBoss();$('.bn.on').scrollIntoView({block:'center'});
+}
+addEventListener('hashchange',bossFromLink);bossFromLink();

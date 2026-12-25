@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th" data-root="../" data-page="Awake">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Awake | LazyOnion</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="awake.css">
+</head>
+<body data-tab="rune">
+<div class="wrap">
+<header class="hero"><h1>Awake</h1><p>ตัวช่วยทำเควสและข้อมูลบอส</p></header>
+<nav><button data-t="rune" class="on">ตามหารูน</button><button data-t="ocr">จำ Text</button><button data-t="boss">สมุดบอส</button></nav>
+<main class="page">
+
+<section id="rune" class="on">
+ <div class="card intro"><img src="../assets/img/rune.webp" alt=""><div class="row"><button id="open">🗺️ กางแผนที่</button><span id="hint" class="mu">กดเพื่อกางแผนที่</span></div></div>
+ <div class="card empty" id="mapempty"><img src="../assets/img/map.webp" alt=""><div class="mu">แผนที่ยังพับอยู่ กด “กางแผนที่” ได้เลย</div></div>
+ <div class="card" id="mapcard" hidden>
+  <div id="mapbox"><img src="../assets/img/rune-map.png" alt="แผนที่เควสรูน"></div>
+ </div>
+</section>
+
+<section id="ocr">
+ <div class="note" role="note"><b>หมายเหตุ</b> ระบบ Detect อาจไม่ได้แม่นยำ 100% ลองตรวจสอบด้วยตาจาก Text ที่เซฟจากรูปออกมาก่อนกด เพื่อกันเสียตังค์เด้อ</div>
+ <div id="verdict"></div>
+ <div class="card">
+  <div id="drop" tabindex="0"><img src="../assets/img/scholar.webp" alt="">แคปรูป → กด <b>Ctrl+V</b> → กด <b>Enter</b> เพื่ออ่าน<div class="mu">หรือคลิกเลือกไฟล์ / ลากรูปมาวาง</div></div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <canvas id="cv"></canvas>
+  <div class="mu">ลากกรอบบนรูปครั้งเดียว เพื่อให้อ่านเฉพาะกล่องข้อความ (จำไว้ใช้กับรูปถัดไป) จะแม่นขึ้นมาก</div>
+  <div class="row" style="margin-top:8px">
+   <button id="go">อ่านรูป (Enter)</button>
+   <button id="nocrop">ยกเลิกกรอบ</button>
+   <label><input type="checkbox" id="auto"> อ่านทันทีเมื่อวาง</label>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <label>เหมือนตั้งแต่ <b id="thv"></b> ถือว่าอาจซ้ำ <input type="range" id="th" min="50" max="95"></label>
+  </div>
+  <details style="margin-top:8px"><summary>ประโยคที่ขึ้นทุกครั้ง (ไม่เอามาเทียบ)</summary>
+   <textarea id="common" rows="4" style="width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px"></textarea>
+   <div class="mu">บรรทัดละ 1 ประโยค ระบบจะตัดออกก่อนเทียบ ไม่งั้นทุกรูปจะดูคล้ายกันหมด</div></details>
+  <div id="status" class="mu"></div>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><b>Text ใน Session นี้ (<span id="cnt">0</span>)</b><button id="clear">🗑️ ล้าง Session</button></div>
+  <div id="list"></div>
+ </div>
+</section>
+
+<section id="boss">
+ <div class="card">
+  <div class="intro"><img src="../assets/img/knight.webp" alt=""><div><b>สมุดบอส</b><div class="mu">กดชื่อบอสเพื่อดูชั้นและแมพ</div></div></div>
+  <input type="search" id="q" placeholder="ค้นหาชื่อบอส / ชั้น / แผนที่">
+  <div class="mu" style="margin:6px 0">เรียง A–Z · ตัวเลขคือชั้นใน Endless Tower · กดชื่อเพื่อดูรายละเอียด</div>
+  <div id="bosses"></div>
+ </div>
+ <p class="mu">ชั้นอ้างอิงตามประกาศ Ragnarok Classic ค่าสถานะและแมพส่วนใหญ่เป็นข้อมูล Pre-Renewal อาจไม่ตรงกับเซิร์ฟ Classic<br><b>Credit:</b> รูปบอส รูป minimap และข้อมูลบอสจาก <a href="https://ratemyserver.net/" target="_blank" rel="noopener">RateMyServer.net</a> ขอบคุณครับ</p>
+</section>
+</main>
+<footer><img src="../assets/img/crystal.webp" alt=""><img src="../assets/img/spark.webp" alt=""></footer>
+</div>
+
+<script src="../js/site.js"></script>
+<script src="bosses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
