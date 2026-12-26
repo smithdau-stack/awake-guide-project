@@ -67,5 +67,7 @@ const track=(()=>{
  }
  const again=make('button','cookies','ตั้งค่าคุกกี้');again.onclick=ask;document.body.append(again);
  if(get()==='yes')start();else if(get()!=='no')ask();
- return(name,data)=>{if(on)gtag('event',name,data||{})};
+ // GTM จำค่าเดิมใน dataLayer ไว้ ต้องล้างทุกครั้ง ไม่งั้นค่าจะติดไปกับเหตุการณ์ถัดไป
+ // เพิ่มเหตุการณ์หรือ parameter ใหม่ ต้องเพิ่มใน GTM (Trigger, Variable, Tag) ด้วย
+ return(event,data)=>{if(on)dataLayer.push({tool:undefined,route:undefined,result:undefined,boss_name:undefined,...data,event})};
 })();
