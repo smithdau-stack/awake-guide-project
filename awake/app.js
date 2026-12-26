@@ -7,10 +7,12 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  history.replaceState(null,'','#/'+b.dataset.t);showTab();
 });
 // เปิดแท็บตามลิงก์ เช่น awake/#/boss
+let lastTab='';
 function showTab(){
  const t=location.hash.split('/')[1],b=[...document.querySelectorAll('nav button')].find(x=>x.dataset.t===t)||$('nav button');
  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');$('#'+b.dataset.t).classList.add('on');document.body.dataset.tab=b.dataset.t;
+ if(lastTab!==b.dataset.t)track('tool_open',{tool:lastTab=b.dataset.t});
 }
 addEventListener('hashchange',showTab);showTab();
 
@@ -30,7 +32,10 @@ function drawMap(){
    b.style.left=x/528*100+'%';b.style.top=y/521*100+'%';
    b.title=ROUTE[c].name+' จุดที่ '+(i+1);
    if(pick){if(i<done)b.classList.add('done');else if(i===done)b.classList.add('next')}
-   b.onclick=()=>{if(!pick){pick=c;done=0}else done=(i<done)?i:i+1;drawMap()};
+   b.onclick=()=>{
+    if(!pick){pick=c;done=0;track('rune_route',{route:c})}
+    else{const was=done;done=(i<done)?i:i+1;if(done===5&&was<5)track('rune_complete',{route:c})}
+    drawMap()};
    box.append(b);
   });
  }
@@ -38,7 +43,7 @@ function drawMap(){
   :done>=5?ROUTE[pick].name+': ครบ 5 จุดแล้ว 🎉'
   :ROUTE[pick].name+': ไปจุดที่ '+(done+1)+' (เก็บแล้วกดที่จุด)';
 }
-$('#open').onclick=()=>{$('#mapcard').hidden=false;$('#mapempty').hidden=true;pick=null;done=0;$('#open').textContent='↺ กางใหม่';drawMap()};
+$('#open').onclick=()=>{$('#mapcard').hidden=false;$('#mapempty').hidden=true;pick=null;done=0;$('#open').textContent='↺ กางใหม่';drawMap();track('rune_map_open')};
 
 /* ---------- 2. Text memory ---------- */
 let entries=load('entries',[]),crop=load('crop',null),img=null,busy=false,worker=null,pending=false;
@@ -192,7 +197,7 @@ async function run(){
    if(k==='skip'&&kind!=='skip'||(k==='skip')===(kind==='skip')&&s>best){best=s;no=i+1;kind=k}
   });
   const old=no?entries[no-1].text:'',pct=Math.round(best*100);
-  entries.push({text,kind,match:kind==='read'?0:no,score:pct});save('entries',entries);
+  entries.push({text,kind,match:kind==='read'?0:no,score:pct});save('entries',entries);track('ocr_result',{result:kind});
   const v=$('#verdict');v.style.display='block';v.className=kind;
   v.textContent='';
   const pic=el('img');pic.alt='';pic.src='../assets/img/'+PIC[kind]+'.webp';
@@ -261,7 +266,7 @@ function renderBoss(){
  list.forEach((o,i)=>{
   const btn=el('button','bn'+(openBoss===o.name?' on':''));
   btn.append(sprite(o,'face'),el('span','nm',o.name),el('small',null,o.floor?o.floor+'F':''));
-  btn.onclick=()=>{openBoss=openBoss===o.name?null:o.name;renderBoss()};
+  btn.onclick=()=>{openBoss=openBoss===o.name?null:o.name;renderBoss();if(openBoss)track('boss_view',{boss_name:o.name})};
   box.append(btn);
   if(openBoss===o.name)shown=o;
   if(!wide.matches&&shown&&(i%2===1||i===list.length-1)){box.append(detail(shown));shown=null}
@@ -274,6 +279,6 @@ $('#q').oninput=renderBoss;wide.onchange=renderBoss;renderBoss();
 // ลิงก์ตรงไปบอส เช่น awake/#/boss/1389 (เลข MobID)
 function bossFromLink(){
  const id=location.hash.split('/')[2],o=B.find(x=>x.id===id);if(!o)return;
- openBoss=o.name;$('#q').value='';renderBoss();$('.bn.on').scrollIntoView({block:'center'});
+ openBoss=o.name;$('#q').value='';renderBoss();track('boss_view',{boss_name:o.name});$('.bn.on').scrollIntoView({block:'center'});
 }
 addEventListener('hashchange',bossFromLink);bossFromLink();

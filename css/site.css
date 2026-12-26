@@ -34,3 +34,9 @@ a{color:var(--deep)}
 @media(min-width:1100px){.hero{min-height:calc(var(--art) + 13vw);padding-bottom:40px}}
 .hero h1{margin:0;font-size:clamp(38px,6.4vw,76px);font-weight:700;line-height:1.25}
 .hero p{font-size:clamp(17px,2vw,23px);margin:0 0 20px}
+/* แถบขอความยินยอมเรื่องคุกกี้ */
+.consent{position:fixed;z-index:20;left:50%;bottom:16px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:0 8px 30px #3d3b6640}
+.consent p{flex:1 1 320px;margin:0;font-size:14px}
+.consent button{font-weight:600;background:var(--butter);border-color:var(--butter)}
+.consent button:hover{border-color:var(--ink)}
+.cookies{display:block;margin:0 auto 20px;border:0;background:none;color:var(--mu);font-size:13px;text-decoration:underline}
